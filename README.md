@@ -39,7 +39,7 @@ The APB is mapped between the QSPI controller and Flash Cache configuration regi
 | 0x0028 | WDATA2 | Write data bytes 11:8 |
 | 0x002C | WDATA3 | Write data bytes 15:12 |
 | 0x0030 | AHB_SPI_SETUP | AHB XiP opcode[7:0] and dummy cycles[15:12] |
-| 0x0034 | CLK_DIV | QSPI clock divider [4:0] (SCLK = HCLK / 2*N, reset default=1) |
+| 0x0034 | CLK_DIV | QSPI clock divider [4:0] (SCLK = HCLK / 2*N, reset default=1; a write of 0 is stored as 1) |
 | 0x0FD0-0x0FEC | PIDRx | Peripheral ID registers (read-only) |
 | 0x0FF0-0x0FFC | CIDRx | Component ID registers (read-only) |
 

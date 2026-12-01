@@ -269,7 +269,12 @@ end
 // read that has NO_CMD cleared). Without the re-arm guard that wrong decision
 // was hidden by the NO_FETCH->IDLE bounce restarting the request; with the
 // guard it would drop the transfer, so start one cycle after the rise.
-wire start_req = QSPI_enable_sync & ~QSPI_enable_sync_rise & armed;
+// Written as sync & prev rather than sync & ~QSPI_enable_sync_rise (the same
+// function): the old form fed QSPI_enable_sync to the gate both directly and
+// through _rise, a static hazard that pulsed start_req for zero time on the
+// rise edge, and QSPI_nCS (combinational, below) passed that glitch to the
+// pad (2026-11-30).
+wire start_req = QSPI_enable_sync & QSPI_enable_sync_prev & armed;
 
 // QSPI_ENABLE_ACK crosses into HCLK (ahb_qspi_interface) and PCLK
 // (apb_qspi_regs), where a 2-FF synchroniser samples it. It used to be driven
