@@ -221,7 +221,7 @@ This verification plan covers the cocotb-based functional verification of the AH
 |-------|-------|
 | **Status** | Implemented |
 | **Feature** | Clock divider correctness across values |
-| **Description** | Programs data, reads back at 7 different CLK_DIV values (0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F). Verifies data integrity at each speed. |
+| **Description** | Programs data, reads back at 7 different CLK_DIV values (0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F). Verifies data integrity at each speed. A written 0x00 is clamped to 0x01 (fix R9), so that point runs at HCLK/2. |
 | **Assertions** | 7 data comparisons |
 | **Coverage** | Full CLK_DIV range |
 
@@ -388,10 +388,10 @@ This verification plan covers the cocotb-based functional verification of the AH
 |-------|-------|
 | **Status** | Implemented |
 | **File** | `ahb_qspi_tests.py` |
-| **Feature** | CLK_DIV=0 bypass mode |
-| **Description** | Sets CLK_DIV=0 (QSPI_SCLK=HCLK, no division) and issues a JEDEC ID read. Verifies the controller operates at maximum speed. |
+| **Feature** | CLK_DIV write of 0 (clamped to 1 by fix R9, commit 1212689) |
+| **Description** | Writes CLK_DIV=0x00 and issues a WREN, then checks the controller completes without hanging. Since R9 a write of 0 is stored as 0x01 (`apb_qspi_regs.v`), so this runs at HCLK/2: the `CLK_DIV==0` HCLK passthrough branch in `qspi_clock_div.v` is unreachable, and the test name and docstring ("bypass", QSPI_SCLK=HCLK) predate R9. The test does not check the readback value or the SCLK period, so it passes with or without the clamp. |
 | **Assertions** | 1 completion check |
-| **Coverage** | Clock divider bypass path |
+| **Coverage** | CLK_DIV write of 0 (clamp path) |
 
 #### test_continuous_read_to_normal
 | Field | Value |
@@ -457,7 +457,7 @@ This verification plan covers the cocotb-based functional verification of the AH
 | QIO_MODE | Both SPI (0) and QPI (1) modes tested |
 | N_RW_BYTES | All 16 values (0-15) exercised |
 | DUMMY_CYCLES | Values 0, 1, 4, 6, 8, 15 exercised |
-| CLK_DIV | Values 0, 1, 2, 5, 0x1F exercised |
+| CLK_DIV | Values 0 (clamped to 1), 1, 2, 5, 0x1F exercised |
 | NO_CMD | Both 0 and 1 tested |
 | CONT_READ | Both 0 and 1 tested |
 | XIP_ACTIVE | Both 0 and 1 tested |
